@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart First Aid Guide</title>
+
+<style>
+body { font-family: Arial; background:#eef2f7; padding:20px; }
+.container { max-width:900px; margin:auto; background:#fff; padding:25px; border-radius:12px; box-shadow:0 5px 15px rgba(0,0,0,0.1); }
+h1 { text-align:center; color:#2c3e50; }
+input { width:70%; padding:12px; font-size:16px; }
+button { padding:12px 20px; background:#007BFF; color:white; border:none; cursor:pointer; border-radius:5px; }
+button:hover { background:#0056b3; }
+.result { margin-top:25px; }
+h2 { color:#2c3e50; }
+ul { padding-left:20px; }
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+<h1>🧠 Smart First Aid Guide / स्मार्ट प्राथमिक उपचार</h1>
+
+<input id="search" placeholder="Describe problem (e.g. hand burn, fever, chest pain)">
+<button onclick="smartSearch()">Search</button>
+
+<div id="result" class="result"></div>
+
+<p style="font-size:12px; margin-top:20px;">
+⚠️ This is basic first-aid guidance only. In emergency go to hospital immediately.<br>
+⚠️ यह केवल प्राथमिक जानकारी है। आपात स्थिति में तुरंत अस्पताल जाएं।
+</p>
+</div>
+
+<script>
+
+const data = [
+
+{ name:"🔥 Burn / जलना", about:"Skin damage due to heat.", symptoms:["burn","hot","fire","jalna","blister"], scoreWords:["burn","hot","fire"], do:["Cool with water 20 min","Cover with cloth"], dont:["No toothpaste or oil"], danger:["Large burn","Face/genitals"] },
+
+{ name:"🌡️ Fever / बुखार", about:"High body temperature.", symptoms:["fever","temperature","bukhar","weakness"], scoreWords:["fever","temperature"], do:["Drink fluids","Rest"], dont:["Do not ignore"], danger:["3+ days","Very high fever"] },
+
+{ name:"🦴 Fracture / हड्डी टूटना", about:"Broken bone.", symptoms:["fracture","pain","swelling","fall"], scoreWords:["fracture","bone"], do:["Keep still","Apply splint"], dont:["Do not move limb"], danger:["Bone visible","Severe pain"] },
+
+{ name:"🩸 Bleeding / खून बहना", about:"Loss of blood.", symptoms:["bleeding","cut","blood"], scoreWords:["bleeding","blood"], do:["Apply pressure","Bandage"], dont:["Do not ignore"], danger:["Not stopping","Heavy loss"] },
+
+{ name:"🐍 Snake Bite / सांप काटना", about:"Poisonous bite.", symptoms:["snake","bite"], scoreWords:["snake"], do:["Keep calm","Immobilize","Hospital"], dont:["No cutting","No sucking"], danger:["Breathing issue","Swelling"] },
+
+{ name:"🐶 Dog Bite / कुत्ता काटना", about:"Animal bite.", symptoms:["dog","bite"], scoreWords:["dog"], do:["Wash with soap","Antiseptic"], dont:["Do not ignore"], danger:["Deep wound","Rabies risk"] },
+
+{ name:"❤️ Heart Attack / दिल का दौरा", about:"Heart blood blockage.", symptoms:["chest","heart","pressure","sweating"], scoreWords:["heart","chest"], do:["Emergency help","Rest"], dont:["Do not delay"], danger:["Severe pain","Breathless"] },
+
+{ name:"🧠 Stroke / स्ट्रोक", about:"Brain blood issue.", symptoms:["stroke","weakness","speech","face"], scoreWords:["stroke"], do:["Hospital immediately"], dont:["Do not delay"], danger:["Paralysis","Speech loss"] },
+
+{ name:"☠️ Poisoning / ज़हर", about:"Toxic intake.", symptoms:["poison","vomit"], scoreWords:["poison"], do:["Call help"], dont:["No forced vomiting"], danger:["Unconscious","Seizure"] },
+
+{ name:"⚡ Electric Shock / करंट", about:"Electric injury.", symptoms:["electric","shock"], scoreWords:["electric"], do:["Switch off power"], dont:["Do not touch directly"], danger:["Unconscious"] },
+
+{ name:"🌬️ Asthma / अस्थमा", about:"Breathing problem.", symptoms:["asthma","breath","wheezing"], scoreWords:["asthma"], do:["Use inhaler","Sit up"], dont:["Do not lie flat"], danger:["Severe breathless"] },
+
+{ name:"🦠 Food Poisoning / फूड पॉइजनिंग", about:"Food infection.", symptoms:["vomit","diarrhea"], scoreWords:["food"], do:["ORS","Rest"], dont:["Avoid solid early"], danger:["Dehydration"] },
+
+{ name:"🤕 Head Injury / सिर चोट", about:"Head trauma.", symptoms:["head","injury","fall"], scoreWords:["head"], do:["Keep still"], dont:["Do not shake"], danger:["Unconscious"] },
+
+{ name:"👁️ Eye Injury / आंख चोट", about:"Eye damage.", symptoms:["eye","pain"], scoreWords:["eye"], do:["Wash with water"], dont:["Do not rub"], danger:["Vision loss"] },
+
+{ name:"👂 Ear Injury / कान चोट", about:"Ear damage.", symptoms:["ear","pain"], scoreWords:["ear"], do:["Keep dry"], dont:["No objects"], danger:["Hearing loss"] },
+
+{ name:"🤧 Cold / सर्दी", about:"Viral infection.", symptoms:["cold","cough"], scoreWords:["cold"], do:["Rest","Fluids"], dont:["Avoid cold"], danger:["Breathing issue"] },
+
+{ name:"🫁 Pneumonia / निमोनिया", about:"Lung infection.", symptoms:["cough","fever"], scoreWords:["pneumonia"], do:["Doctor"], dont:["Do not ignore"], danger:["Breath problem"] },
+
+{ name:"🩹 Cut / कट", about:"Skin injury.", symptoms:["cut","injury"], scoreWords:["cut"], do:["Clean","Bandage"], dont:["Do not ignore"], danger:["Deep cut"] },
+
+{ name:"🔥 Heat Stroke / लू", about:"Overheating.", symptoms:["heat","sun"], scoreWords:["heat"], do:["Cool body"], dont:["Do not ignore"], danger:["Unconscious"] },
+
+{ name:"❄️ Hypothermia / ठंड", about:"Low temp.", symptoms:["cold","shiver"], scoreWords:["cold"], do:["Warm slowly"], dont:["No alcohol"], danger:["Unconscious"] },
+
+{ name:"🦟 Dengue / डेंगू", about:"Mosquito virus.", symptoms:["fever","platelet"], scoreWords:["dengue"], do:["Fluids","Doctor"], dont:["Avoid NSAID"], danger:["Bleeding"] },
+
+{ name:"🦠 Typhoid / टाइफाइड", about:"Bacterial fever.", symptoms:["fever","weak"], scoreWords:["typhoid"], do:["Doctor"], dont:["No self meds"], danger:["High fever"] },
+
+{ name:"🦟 Malaria / मलेरिया", about:"Mosquito disease.", symptoms:["fever","chill"], scoreWords:["malaria"], do:["Test"], dont:["Do not delay"], danger:["Severe fever"] },
+
+{ name:"🩺 High BP / हाई BP", about:"High pressure.", symptoms:["bp","pressure"], scoreWords:["bp"], do:["Rest"], dont:["No stress"], danger:["Stroke risk"] },
+
+{ name:"🩺 Low BP / लो BP", about:"Low pressure.", symptoms:["low","dizzy"], scoreWords:["low"], do:["Lie down"], dont:["No sudden stand"], danger:["Fainting"] },
+
+{ name:"🩸 Low Sugar / शुगर कम", about:"Low glucose.", symptoms:["sugar","weak"], scoreWords:["sugar"], do:["Give glucose"], dont:["Do not delay"], danger:["Unconscious"] },
+
+{ name:"🧠 Seizure / दौरा", about:"Brain activity issue.", symptoms:["seizure","fits"], scoreWords:["seizure"], do:["Protect"], dont:["No object in mouth"], danger:["Repeated fits"] },
+
+{ name:"🫀 Chest Pain / सीने दर्द", about:"Chest pain.", symptoms:["chest","pain"], scoreWords:["chest"], do:["Rest"], dont:["Do not ignore"], danger:["Heart risk"] }
+
+];
+
+function smartSearch(){
+let input=document.getElementById("search").value.toLowerCase().trim();
+let result=document.getElementById("result");
+
+if(!input){
+result.innerHTML="⚠️ Please describe problem";
+return;
+}
+
+let words=input.split(" ");
+let best=null, scoreMax=0;
+
+for(let item of data){
+let score=0;
+
+for(let w of words){
+if(item.symptoms.some(s=>w.includes(s))) score+=2;
+if(item.scoreWords.some(s=>w.includes(s))) score+=3;
+}
+
+if(score>scoreMax){
+scoreMax=score;
+best=item;
+}
+}
+
+if(best && scoreMax>1){
+result.innerHTML=`
+<h2>${best.name}</h2>
+<p>${best.about}</p>
+
+<h3>What to do:</h3>
+<ul>${best.do.map(i=>"<li>"+i+"</li>").join("")}</ul>
+
+<h3>What NOT to do:</h3>
+<ul>${best.dont.map(i=>"<li>"+i+"</li>").join("")}</ul>
+
+<h3>Go to hospital if:</h3>
+<ul>${best.danger.map(i=>"<li>"+i+"</li>").join("")}</ul>
+`;
+}else{
+result.innerHTML="❌ Could not understand. Try simple words like 'burn hand' or 'fever'";
+}
+}
+
+</script>
+
+</body>
+</html>
